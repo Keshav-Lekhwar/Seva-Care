@@ -1,13 +1,8 @@
-require("dotenv").config();
-
 const express = require("express");
 const mysql = require("mysql2");
 const cors = require("cors");
 
 const app = express();
-
-
-
 
 app.use(cors());
 app.use(express.json());
@@ -15,46 +10,33 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(express.static("public"));
 
-
-
 app.get("/", (req, res) => {
     res.sendFile(__dirname + "/public/index.html");
 });
 
-
-
-
 const db = mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    host: "localhost",
+    user: "root",
+    password: "rootsql",
+    database: "homecare_db"
 });
 
-
-
-
 db.connect((err) => {
-
     if (err) {
-        console.error("Database connection failed:");
-        console.error(err);
+        console.log("Database connection failed");
+        console.log(err);
         return;
     }
 
-    console.log("MySQL Connected Successfully");
+    console.log("MySQL Connected");
 });
-
-
-
 
 app.post("/appointments", (req, res) => {
 
     const {
         patient_name,
         contact_number,
-        mail,
+        email,
         address,
         location,
         service_required,
@@ -95,8 +77,7 @@ app.post("/appointments", (req, res) => {
         (err, result) => {
 
             if (err) {
-                console.error("Appointment Error:", err);
-
+                console.log(err);
                 return res.status(500).json({
                     success: false,
                     message: "Failed to save appointment"
@@ -110,7 +91,6 @@ app.post("/appointments", (req, res) => {
         }
     );
 });
-
 
 
 
@@ -154,7 +134,7 @@ app.post("/career", (req, res) => {
         (err, result) => {
 
             if (err) {
-                console.error("Career Application Error:", err);
+                console.log(err);
 
                 return res.status(500).json({
                     success: false,
@@ -174,12 +154,7 @@ app.post("/career", (req, res) => {
 
 app.post("/api/feedback", (req, res) => {
 
-    const {
-        name,
-        email,
-        rating,
-        message
-    } = req.body;
+    const { name, email, rating, message } = req.body;
 
     const sql = `
         INSERT INTO feedback
@@ -189,17 +164,10 @@ app.post("/api/feedback", (req, res) => {
 
     db.query(
         sql,
-        [
-            name,
-            email,
-            rating,
-            message
-        ],
+        [name, email, rating, message],
         (err, result) => {
-
             if (err) {
-                console.error("Feedback Error:", err);
-
+                console.error(err);
                 return res.status(500).json({
                     success: false,
                     message: "Failed to save feedback"
@@ -215,10 +183,6 @@ app.post("/api/feedback", (req, res) => {
 });
 
 
-
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+app.listen(3000, () => {
+    console.log("Server running on port 3000");
 });
